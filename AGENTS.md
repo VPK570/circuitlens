@@ -68,36 +68,75 @@ In-process vs remote ML inference undecided. **Do not write logic into** `app/wo
 
 ```
 app/backend/
-├── pyproject.toml              # written — hatchling, optional-deps: simulation/ml/dev
-├── .env.example                # written
-├── README.md                   # empty
-├── docker-compose.yml          # empty
-├── Dockerfile                  # empty
+├── pyproject.toml                # written — hatchling, optional-deps: simulation/ml/dev
+├── .env.example                  # written
+├── README.md                     # written (35 lines)
+├── docker-compose.yml            # written — api/worker/surrealdb/redis
+├── Dockerfile                    # written — python:3.11-slim + opencv deps
 ├── app/
-│   ├── config.py               # written — Pydantic Settings
-│   ├── main.py                 # empty
-│   ├── dependencies.py         # empty
+│   ├── config.py                 # written — Pydantic Settings (Google AI)
+│   ├── main.py                   # written — FastAPI app with CORS + lifecycle
+│   ├── dependencies.py           # written — SettingsDep, CircuitRepoDep
 │   ├── schemas/
-│   │   ├── circuit_payload.py  # written — CircuitPayload, ReviewApproval, etc.
-│   │   └── *.py                # empty stubs (detection, netlist, simulation, chat, jobs)
+│   │   ├── circuit_payload.py    # written — CircuitPayload, ReviewApproval, etc.
+│   │   ├── detection.py          # written — ML detection output shapes
+│   │   ├── chat.py               # written — ChatRequest/ChatResponse
+│   │   ├── jobs.py               # written — Celery job envelope
+│   │   ├── netlist.py            # written — NetlistRequest/Response
+│   │   └── simulation.py         # written — SimulationRequest/Response
 │   ├── simulation/
-│   │   ├── netlist_generator.py  # written
-│   │   └── *.py                 # empty stubs (spice_runner, llm_verification)
-│   ├── pipeline/               # all empty (breadboard/, components/, wires/, vlm/, etc.)
-│   ├── workers/                # all empty — BLOCKED
-│   ├── models/                 # empty stubs
-│   ├── db/                     # empty stubs (surreal.py, redis_client.py, repos/)
-│   ├── chatbot/                # empty stubs
-│   ├── ml_models/              # empty stubs
-│   ├── core/                   # empty stubs
+│   │   ├── netlist_generator.py  # written (265 lines)
+│   │   ├── spice_runner.py       # written (145 lines)
+│   │   └── llm_verification.py   # written (112 lines) — Gemini verification
+│   ├── pipeline/
+│   │   ├── breadboard/detector.py       # written
+│   │   ├── components/detector.py       # written
+│   │   ├── reconstruction/reconstructor.py  # written
+│   │   ├── vlm/fallback.py             # written — Gemini re-classification
+│   │   ├── wires/detector.py           # written
+│   │   └── orchestrator.py             # written — stage sequence runner
+│   ├── workers/                 # stubs — BLOCKED (Celery app + pipeline task)
+│   ├── models/
+│   │   ├── version_history.py   # written (125 lines)
+│   │   ├── circuit.py           # written — CircuitRecord
+│   │   └── chat_history.py      # written — ChatHistoryRecord
+│   ├── db/
+│   │   ├── surreal.py           # written — async SurrealDB client
+│   │   ├── redis_client.py      # written — singleton + JSON helpers
+│   │   └── repositories/
+│   │       ├── circuit_repo.py  # written — InMemory + SurrealDB repos
+│   │       └── chat_repo.py     # written — Redis-backed CRUD
+│   ├── chatbot/
+│   │   ├── prompt_templates.py  # written — system prompts
+│   │   ├── rag_pipeline.py      # written — Gemini RAG pipeline
+│   │   └── retriever.py         # written — payload + history context
+│   ├── ml_models/
+│   │   └── registry.py          # written — ModelRegistry + lazy YOLO loader
+│   ├── core/
+│   │   ├── exceptions.py        # written — 7 custom exceptions
+│   │   ├── logging.py           # written — structured logging
+│   │   └── security.py          # written — X-API-Key auth
 │   └── api/
-│       ├── router.py           # empty
-│       └── v1/*.py             # empty stubs (circuits, chat, simulate, health)
+│       ├── router.py            # written — mounts v1 routers
+│       └── v1/
+│           ├── circuits.py      # written — CRUD + approve + netlist + simulate
+│           ├── chat.py          # written — chat + clear-history
+│           ├── simulate.py      # written — pipeline trigger + poll
+│           └── health.py        # written — readiness/liveness
 ├── tests/
 │   ├── unit/test_netlist_generator.py  # empty stub
 │   └── */*.py                          # empty stubs
-├── ml_training/                # empty stubs
-└── scripts/                    # empty stubs
+├── docs/
+│   ├── setup.md                 # written — dev environment
+│   ├── api.md                   # written — full API reference
+│   ├── architecture.md          # written — pipeline, schema-first, review gate
+│   ├── configuration.md         # written — env vars reference
+│   ├── deployment.md            # written — Docker Compose, production
+│   ├── extending.md             # written — adding components/detectors
+│   ├── contributing.md          # written — style, tests, PRs
+│   └── faq.md                   # written — common questions
+├── ml_training/                # empty
+└── scripts/                    # empty
 ```
 
 ## Conventions
