@@ -193,7 +193,9 @@ class SimulationResult(BaseModel):
     warnings: list[str] = Field(default_factory=list)
     errors: list[str] = Field(default_factory=list)
     success: bool = True
-
+    raw_output: str = ""
+    provenance: Provenance | None = None
+ 
  
 # Top-level payload
  
